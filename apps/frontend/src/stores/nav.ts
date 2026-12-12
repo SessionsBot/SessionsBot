@@ -1,6 +1,7 @@
 import { API } from "@/utils/api";
 import type { APIResponseValue } from "@sessionsbot/shared";
 import { defineStore } from "pinia";
+import { safeGTag } from "./analytics";
 
 // System Status - Response Type:
 type StatusData = {
@@ -37,13 +38,34 @@ export const useNavStore = defineStore('nav', () => {
         }
     })
 
+    // App Wide Color Theme:
+    const useColorTheme = () => {
+        const mode = useColorMode({
+            storageKey: 'sb-color-scheme',
+            initialValue: 'dark',
+            attribute: 'data-theme'
+        })
+        function toggle() {
+            // Toggle Mode:
+            if (mode.value == 'dark' || mode.value == 'auto') mode.value = 'light'
+            else mode.value = 'dark';
+            // gTag Event:
+            safeGTag('event', 'color_mode_change', {
+                theme: mode.value
+            })
+        }
+        return { mode, toggle }
+    }
+    const colorTheme = useColorTheme()
+
 
     // Return States & Methods:
     return {
         navVisible,
         openNav,
         closeNav,
-        systemStatus
+        systemStatus,
+        colorTheme
     }
 })
 
