@@ -27,7 +27,7 @@ guildsRouter.get('/:guildId/channels', verifyToken, verifyGuildMember(true), asy
         // Fetch guild channels:
         const guildFetch = await core.botClient.guilds.fetch(String(guildId));
         const channelFetch = await guildFetch.channels.fetch();
-        const filteredChannels = channelFetch.filter(ch => (ch.type == ChannelType.GuildText || ch.type == ChannelType.GuildCategory))
+        const filteredChannels = channelFetch.filter(ch => ch && (ch?.type == ChannelType.GuildText || ch?.type == ChannelType.GuildCategory))
         // Return result data:
         let result = {
             sendable: filteredChannels.filter(ch => {
@@ -78,7 +78,7 @@ guildsRouter.get('/:guildId/emojis', verifyToken, verifyGuildMember(true), async
         // Fetch guild roles:
         const guildFetch = await core.botClient.guilds.fetch(guildId);
         const guildEmojis = await guildFetch.emojis.fetch();
-        const filtered = guildEmojis.filter(e => e.available)
+        const filtered = guildEmojis.filter(e => e?.available)
             .map(e => ({
                 name: e.name,
                 animated: e.animated,
